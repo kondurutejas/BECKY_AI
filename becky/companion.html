@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Becky · Companion</title>
+<style>
+:root{color-scheme:dark;font-family:"Avenir Next",system-ui,sans-serif;color:#fff6e7;background:#171410}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 43%,#493826 0%,#251e18 40%,#141310 79%);--gx:0px;--gy:0px;--tilt:0deg}
+main{text-align:center;width:min(100%,48rem);padding:2rem 1rem}
+.scene{position:relative;width:min(82vw,24rem);aspect-ratio:1.22;margin:0 auto;isolation:isolate;touch-action:pan-y}
+.shadow{position:absolute;bottom:5%;left:21%;width:58%;height:8%;border-radius:50%;background:#080603;filter:blur(10px);opacity:.62}
+.float{position:absolute;inset:0;animation:float 4.4s ease-in-out infinite}
+.pup{position:absolute;inset:0;transform:rotate(var(--tilt));transition:transform .22s ease-out}
+.shell{position:absolute;left:15%;top:12%;width:70%;height:71%;border-radius:48% 48% 42% 42%;background:radial-gradient(ellipse at 35% 8%,#ffefbd 0%,#ffd98b 25%,#efad55 65%,#af6737 100%);box-shadow:inset 0 2px 3px #ffefc4,inset -5px -9px 14px #97572780,0 11px 18px #170f084d}
+.ear{position:absolute;top:23%;width:21%;height:46%;background:linear-gradient(115deg,#ffe4a2,#e5a454 47%,#a05b31);border-radius:56% 39% 65% 55%;box-shadow:inset 2px 2px 3px #ffe4a180,0 5px 9px #110d0955;transform-origin:52% 10%;transition:rotate .22s}
+.left{left:8%;rotate:16deg}.right{right:8%;rotate:-16deg;scale:-1 1}
+.visor{position:absolute;inset:23% 9% 16%;border-radius:43% 43% 37% 37%;background:radial-gradient(at 37% 0%,#574637,#30271f 55%,#211a16);border:3px solid #c3894a;box-shadow:inset 0 4px 8px #201912,0 2px 0 #ffe5a2}
+.eye{position:absolute;top:22%;width:21%;height:40%;background:linear-gradient(#f8e9bf,#fff7e3);border-radius:50%;overflow:hidden;box-shadow:0 -3px 0 #1c1814;animation:blink 6s infinite}
+.eye.a{left:15%}.eye.b{right:15%}
+.iris{position:absolute;left:19%;top:20%;width:62%;height:66%;border-radius:50%;background:radial-gradient(circle at 33% 23%,#fff9e9 0 12%,transparent 14%),radial-gradient(ellipse at 48% 43%,#211a13 0 51%,#91622f 54% 76%,#593e28 88%);transform:translate(var(--gx),var(--gy));transition:transform .14s ease-out}
+.nose{position:absolute;left:44%;top:63%;width:12%;height:11%;border-radius:50% 50% 65% 65%;background:linear-gradient(#bb966f,#926f52);box-shadow:0 2px 0 #1c1613}
+.smile{position:absolute;left:45%;top:73%;width:10%;height:10%;border:2px solid #bf9971;border-top:0;border-radius:0 0 60% 60%}
+.led{position:absolute;bottom:7%;left:46%;width:8%;height:2%;border-radius:1rem;background:#553c29}
+h1{font-family:"Avenir Next",system-ui,sans-serif;letter-spacing:-.065em;font-size:clamp(3rem,9vw,5.5rem);line-height:1;margin:.25rem 0 .9rem}
+.status{display:inline-flex;align-items:center;gap:.55rem;color:#e2d4be;font-size:.94rem;margin:0}
+.status:before{content:"";width:.46rem;height:.46rem;border-radius:50%;background:#ab9d88}
+[data-mode=ready] .status:before{background:#acd29f}
+[data-mode=thinking] .status:before{background:#ffc45f}
+[data-mode=thinking] .led{animation:signal .8s ease infinite alternate}
+[data-mode=thinking] .float{animation-duration:2s}
+[data-mode=offline] .scene{filter:saturate(.45)}
+body.perk .ear.left{rotate:32deg}body.perk .ear.right{rotate:-32deg}
+@keyframes float{50%{transform:translateY(-2.4%)}}
+@keyframes blink{0%,42%,45%,100%{scale:1 1}44%{scale:1 .08}}
+@keyframes signal{to{background:#fff0ad;box-shadow:0 0 9px #fff0ad}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.pup,.iris{transform:none}body.perk .ear.left{rotate:16deg}body.perk .ear.right{rotate:-16deg}}
+</style>
+<body><main>
+<div class="scene" aria-hidden="true"><div class="shadow"></div><div class="float"><div class="pup">
+<div class="ear left"></div><div class="ear right"></div><div class="shell"><div class="visor">
+<div class="eye a"><i class="iris"></i></div><div class="eye b"><i class="iris"></i></div>
+<div class="nose"></div><div class="smile"></div></div><div class="led"></div></div>
+</div></div></div>
+<h1>Becky</h1><p class="status" role="status">Connecting…</p></main>
+<script>
+const face = document.querySelector(".visor");
+function look(x,y) {
+  document.body.style.setProperty("--gx", x*6+"px");
+  document.body.style.setProperty("--gy", y*5+"px");
+  document.body.style.setProperty("--tilt", x*4+"deg");
+}
+function follow(event) {
+  const box = face.getBoundingClientRect();
+  const clamp = value => Math.max(-1,Math.min(1,value));
+  look(clamp((event.clientX-box.left-box.width/2)/(box.width*.8)),
+       clamp((event.clientY-box.top-box.height/2)/(box.height*.8)));
+}
+let rest;
+function perk(){clearTimeout(rest);document.body.classList.add("perk");
+  rest=setTimeout(()=>{document.body.classList.remove("perk");look(0,0)},500);}
+window.addEventListener("pointermove",follow);
+window.addEventListener("pointerdown",event=>{follow(event);perk()});
+document.documentElement.addEventListener("pointerleave",()=>look(0,0));
+const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+window.addEventListener("keydown",event=>{
+  if(event.metaKey||event.ctrlKey||event.altKey)return;
+  const direction=arrows[event.key];
+  if(direction){event.preventDefault();look(...direction)}
+  else if(event.key.length!==1)return;
+  perk();
+});
+const labels = {ready:"Ready", thinking:"Thinking…", offline:"Mac connection unavailable"};
+async function refresh() {
+  try {
+    const response = await fetch("/state", {cache:"no-store",signal:AbortSignal.timeout(4000)});
+    if (!response.ok) throw Error();
+    show((await response.json()).thinking ? "thinking" : "ready");
+  } catch { show("offline"); }
+  setTimeout(refresh, document.hidden ? 5000 : 700);
+}
+function show(mode) {
+  if (document.body.dataset.mode === mode) return;
+  document.body.dataset.mode = mode;
+  document.querySelector("[role=status]").textContent = labels[mode];
+}
+refresh();
+</script></body></html>
